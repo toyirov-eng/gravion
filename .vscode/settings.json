@@ -1,0 +1,6 @@
+{
+  "files.associations": {
+    "*.grv": "gravion"
+  },
+  "gravion.executablePath": "${workspaceFolder}/build/gravion"
+}

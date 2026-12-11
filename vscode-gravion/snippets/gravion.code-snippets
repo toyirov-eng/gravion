@@ -1,0 +1,81 @@
+{
+  "World Configuration": {
+    "prefix": "world",
+    "body": [
+      "world { width: ${1:960}, height: ${2:600}, bg: \"${3:#0B0F17}\", grid: ${4:true}, bounds: \"${5:walls}\" }",
+      "gravity vec2(${6:0}, ${7:620})",
+      "timestep 0.016667",
+      "substeps 6",
+      "iterations 10",
+      "$0"
+    ],
+    "description": "Initialize Gravion simulation world and physics solver settings"
+  },
+  "Spawn Circle Body": {
+    "prefix": "spawncircle",
+    "body": [
+      "let ${1:ball} = spawn(circle, pos: vec2(${2:480}, ${3:180}), radius: ${4:24}, mass: ${5:2.0}, restitution: ${6:0.85}, friction: ${7:0.2}, color: \"${8:#38BDF8}\")"
+    ],
+    "description": "Spawn a rigid-body circle"
+  },
+  "Spawn Box Body": {
+    "prefix": "spawnbox",
+    "body": [
+      "let ${1:box_body} = spawn(box, pos: vec2(${2:480}, ${3:540}), width: ${4:600}, height: ${5:24}, static: ${6:true}, restitution: ${7:0.6}, friction: ${8:0.5}, color: \"${9:#334155}\")"
+    ],
+    "description": "Spawn a rigid-body box (OBB)"
+  },
+  "Joint Constraint": {
+    "prefix": "joint",
+    "body": [
+      "joint(${1|distance,spring,pin|}, ${2:body_a}, ${3:body_b}, length: ${4:120}, stiffness: ${5:0.9}, damping: ${6:0.05}, color: \"${7:#64748B}\")"
+    ],
+    "description": "Attach a distance, spring, or pin constraint"
+  },
+  "On Physics Step Hook": {
+    "prefix": "on_step",
+    "body": [
+      "on_step(dt) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Callback executed every fixed physics tick"
+  },
+  "On Collision Hook": {
+    "prefix": "on_collide",
+    "body": [
+      "on_collide(${1:a}, ${2:b}) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Callback triggered when two bodies collide"
+  },
+  "On Draw Overlay Hook": {
+    "prefix": "on_draw",
+    "body": [
+      "on_draw() {",
+      "\tdraw_text(vec2(${1:24}, ${2:560}), \"${3:Gravion Simulation}\", \"#94A3B8\")",
+      "\t$0",
+      "}"
+    ],
+    "description": "Custom 2D overlay rendering hook"
+  },
+  "Function Definition": {
+    "prefix": "fn",
+    "body": [
+      "fn ${1:name}(${2:arg}) {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Define a Gravion function"
+  },
+  "Repeat Loop": {
+    "prefix": "loop",
+    "body": [
+      "loop ${1:10} {",
+      "\t$0",
+      "}"
+    ],
+    "description": "Fixed-count Gravion loop"
+  }
+}

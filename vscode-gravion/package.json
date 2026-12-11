@@ -1,0 +1,107 @@
+{
+  "name": "gravion",
+  "displayName": "Gravion",
+  "description": "Syntax highlighting, snippets, and one-click simulation runner for Gravion (.grv) 2D rigid-body physics scripts.",
+  "version": "1.0.0",
+  "publisher": "gravion",
+  "license": "Apache-2.0",
+  "engines": {
+    "vscode": "^1.80.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Snippets"
+  ],
+  "keywords": [
+    "gravion",
+    "grv",
+    "physics",
+    "simulation",
+    "dsl"
+  ],
+  "activationEvents": [
+    "onLanguage:gravion",
+    "onCommand:gravion.runFile",
+    "onCommand:gravion.runHeadless"
+  ],
+  "main": "./extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "gravion",
+        "aliases": [
+          "Gravion",
+          "gravion"
+        ],
+        "extensions": [
+          ".grv"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "gravion",
+        "scopeName": "source.gravion",
+        "path": "./syntaxes/gravion.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "gravion",
+        "path": "./snippets/gravion.code-snippets"
+      }
+    ],
+    "commands": [
+      {
+        "command": "gravion.runFile",
+        "title": "Gravion: Run Simulation",
+        "icon": "$(play)"
+      },
+      {
+        "command": "gravion.runHeadless",
+        "title": "Gravion: Run Headless (180 ticks)",
+        "icon": "$(terminal)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "gravion.runFile",
+          "when": "editorLangId == gravion",
+          "group": "navigation"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "gravion.runFile",
+          "when": "editorLangId == gravion",
+          "group": "1_modification"
+        },
+        {
+          "command": "gravion.runHeadless",
+          "when": "editorLangId == gravion",
+          "group": "1_modification"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "gravion.runFile",
+        "key": "ctrl+alt+r",
+        "mac": "cmd+alt+r",
+        "when": "editorLangId == gravion"
+      }
+    ],
+    "configuration": {
+      "title": "Gravion",
+      "properties": {
+        "gravion.executablePath": {
+          "type": "string",
+          "default": "gravion",
+          "description": "Path to the Gravion CLI executable (or 'gravion' if installed on PATH)."
+        }
+      }
+    }
+  }
+}

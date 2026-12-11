@@ -1,0 +1,80 @@
+// Plinko / Galton Probability Board
+world {
+    width: 960,
+    height: 600,
+    bg: "#0B0F17",
+    grid: true,
+    bounds: "walls"
+}
+
+gravity vec2(0, 540)
+timestep 0.016667
+substeps 4
+
+// Build staggered peg pyramid
+let rows = 7
+let row = 0
+loop rows {
+    let cols = 7 + (row % 2)
+    let start_x = 480 - (cols - 1) * 44
+    let col = 0
+    loop cols {
+        spawn(circle,
+            pos: vec2(start_x + col * 88, 120 + row * 52),
+            radius: 9,
+            static: true,
+            restitution: 0.72,
+            color: "#475569",
+            tag: "peg"
+        )
+        col += 1
+    }
+    row += 1
+}
+
+// Collection bins at the bottom
+let bin_i = 0
+loop 9 {
+    spawn(box, pos: vec2(128 + bin_i * 88, 545), width: 10, height: 100, static: true, color: "#334155")
+    bin_i += 1
+}
+
+let drops = 0
+let clock = 0
+
+fn drop_ball(x_pos) {
+    spawn(circle,
+        pos: vec2(x_pos, 32),
+        vel: vec2(rand_range(-25, 25), 0),
+        radius: 11,
+        mass: 1.0,
+        restitution: 0.65,
+        friction: 0.15,
+        color: "#38BDF8",
+        tag: "marble"
+    )
+    drops += 1
+}
+
+drop_ball(478)
+
+on_step(dt) {
+    clock += dt
+    if clock >= 0.45 && drops < 42 {
+        clock = 0
+        drop_ball(480 + rand_range(-36, 36))
+    }
+}
+
+on_collide(a: "marble", b: "peg") {
+    a.color = "#34D399"
+    b.color = "#94A3B8"
+}
+
+on_click(pos) {
+    drop_ball(pos.x)
+}
+
+on_draw() {
+    draw_text(vec2(24, 30), "Galton Board | Marbles Dropped: " + drops + " (Click to drop more)", "#94A3B8")
+}

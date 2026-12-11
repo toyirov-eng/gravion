@@ -1,0 +1,96 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Gravion",
+  "scopeName": "source.gravion",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#numbers" },
+    { "include": "#keywords" },
+    { "include": "#hooks" },
+    { "include": "#builtins" },
+    { "include": "#constants" },
+    { "include": "#functions" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.gravion",
+          "match": "//.*$"
+        },
+        {
+          "name": "comment.block.gravion",
+          "begin": "/\\*",
+          "end": "\\*/"
+        }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.gravion",
+      "begin": "\"",
+      "end": "\"",
+      "patterns": [
+        {
+          "name": "constant.character.escape.gravion",
+          "match": "\\\\."
+        }
+      ]
+    },
+    "numbers": {
+      "name": "constant.numeric.gravion",
+      "match": "\\b\\d+(?:\\.\\d+)?\\b"
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.gravion",
+          "match": "\\b(if|else|while|loop|for|in|break|continue|return)\\b"
+        },
+        {
+          "name": "keyword.declaration.gravion",
+          "match": "\\b(let|fn)\\b"
+        },
+        {
+          "name": "keyword.directive.gravion",
+          "match": "\\b(world|gravity|timestep|substeps|iterations)\\b"
+        },
+        {
+          "name": "keyword.operator.logical.gravion",
+          "match": "\\b(and|or|not)\\b"
+        }
+      ]
+    },
+    "hooks": {
+      "name": "entity.name.function.hook.gravion",
+      "match": "\\b(on_step|on_collide|on_draw|on_key|on_click)\\b"
+    },
+    "builtins": {
+      "name": "support.function.builtin.gravion",
+      "match": "\\b(vec2|spawn|joint|destroy|apply_force|apply_impulse|apply_torque|set_gravity|get_gravity|body_count|bodies_with_tag|collision_normal|collision_point|collision_impulse|draw_line|draw_circle|draw_text|sin|cos|tan|atan2|sqrt|abs|min|max|clamp|lerp|rand|rand_range|floor|ceil|round|len|push|pop|print|str|time|ticks|key_down)\\b"
+    },
+    "constants": {
+      "patterns": [
+        {
+          "name": "constant.language.boolean.gravion",
+          "match": "\\b(true|false|nil)\\b"
+        },
+        {
+          "name": "support.constant.physics.gravion",
+          "match": "\\b(circle|box|distance|spring|pin|PI|TAU)\\b"
+        }
+      ]
+    },
+    "functions": {
+      "match": "\\b([a-zA-Z_][a-zA-Z0-9_]*)\\s*(?=\\()",
+      "captures": {
+        "1": { "name": "entity.name.function.gravion" }
+      }
+    },
+    "operators": {
+      "name": "keyword.operator.gravion",
+      "match": "(\\+=|-=|\\*=|/=|==|!=|<=|>=|[+\\-*/%<>=!])"
+    }
+  }
+}
