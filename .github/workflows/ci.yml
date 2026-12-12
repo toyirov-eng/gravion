@@ -1,0 +1,53 @@
+name: Gravion CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-and-test:
+    name: Build & Test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build headless engine and run unit tests
+        run: make test
+
+      - name: Run all example simulations (headless)
+        run: |
+          for file in examples/*.grv; do
+            echo "Running $file..."
+            ./build/gravion "$file" --headless 120
+          done
+
+  package-vsix:
+    name: Package VS Code Extension (.vsix)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Package gravion-1.1.vsix
+        working-directory: vscode-gravion
+        run: npx --yes @vscode/vsce package --no-dependencies --allow-missing-repository -o ../gravion-1.1.vsix
+
+      - name: Upload VSIX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: gravion-1.1-vsix
+          path: gravion-1.1.vsix

@@ -1,0 +1,83 @@
+// Domino Cascade & Inclined Ramp (OBB SAT Solver)
+world {
+    width: 960,
+    height: 600,
+    bg: "#0B0F17",
+    grid: true,
+    bounds: "walls"
+}
+
+gravity vec2(0, 580)
+timestep 0.016667
+substeps 6
+iterations 12
+
+// Upper ramp & lower deck
+let ramp = spawn(box, pos: vec2(170, 210), width: 240, height: 18, angle: 0.28, static: true, friction: 0.25, color: "#334155")
+let upper_shelf = spawn(box, pos: vec2(490, 290), width: 460, height: 18, static: true, friction: 0.6, color: "#334155")
+let lower_deck = spawn(box, pos: vec2(480, 540), width: 880, height: 24, static: true, friction: 0.7, color: "#1E293B")
+
+// Striker sphere rolling down the inclined ramp
+let striker = spawn(circle,
+    pos: vec2(80, 120),
+    vel: vec2(40, 0),
+    radius: 18,
+    mass: 4.0,
+    restitution: 0.45,
+    friction: 0.3,
+    trail: true,
+    color: "#F59E0B",
+    tag: "striker"
+)
+
+// Spawn 11 dominoes on upper shelf
+let i = 0
+loop 11 {
+    spawn(box,
+        pos: vec2(320 + i * 36, 245),
+        width: 12,
+        height: 68,
+        mass: 1.2,
+        restitution: 0.15,
+        friction: 0.65,
+        color: "#38BDF8",
+        tag: "domino"
+    )
+    i += 1
+}
+
+// Spawn 14 dominoes on lower deck
+let j = 0
+loop 14 {
+    spawn(box,
+        pos: vec2(220 + j * 44, 488),
+        width: 14,
+        height: 76,
+        mass: 1.4,
+        restitution: 0.15,
+        friction: 0.65,
+        color: "#818CF8",
+        tag: "domino"
+    )
+    j += 1
+}
+
+// Trigger ball waiting at the edge of upper shelf
+let trigger_ball = spawn(circle,
+    pos: vec2(710, 260),
+    radius: 16,
+    mass: 3.0,
+    restitution: 0.55,
+    color: "#10B981",
+    tag: "trigger"
+)
+
+let fallen = 0
+on_collide(a: "domino", b: "domino") {
+    b.color = "#F43F5E"
+    fallen += 1
+}
+
+on_draw() {
+    draw_text(vec2(24, 575), "OBB Separating Axis Theorem Cascade | Domino Contacts: " + fallen, "#94A3B8")
+}

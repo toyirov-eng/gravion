@@ -1,0 +1,72 @@
+// N-Body Orbital Mechanics & Gravitational Slingshot
+world {
+    width: 960,
+    height: 600,
+    bg: "#070B14",
+    grid: true,
+    bounds: "none"
+}
+
+gravity vec2(0, 0)
+timestep 0.016667
+substeps 4
+
+let star = spawn(circle,
+    pos: vec2(480, 300),
+    radius: 34,
+    mass: 500.0,
+    static: true,
+    color: "#F59E0B",
+    tag: "star"
+)
+
+let planets = []
+
+fn spawn_planet(px, py, vx, vy, r, m, col) {
+    let p = spawn(circle,
+        pos: vec2(px, py),
+        vel: vec2(vx, vy),
+        radius: r,
+        mass: m,
+        restitution: 0.85,
+        linear_damping: 0.0,
+        trail: true,
+        color: col,
+        tag: "planet"
+    )
+    planets.push(p)
+    return p
+}
+
+spawn_planet(480, 175, 225, 0, 10, 2.0, "#38BDF8")
+spawn_planet(480, 110, -182, 0, 14, 4.5, "#10B981")
+spawn_planet(235, 300, 0, -162, 12, 3.0, "#A855F7")
+spawn_planet(765, 300, 0, 145, 8, 1.2, "#FB7185")
+
+let G = 13500.0
+
+on_step(dt) {
+    for p in planets {
+        if !p.alive { continue }
+        let delta = star.pos - p.pos
+        let d_sq = max(delta.len_sq(), 1200.0)
+        let force_mag = G * star.mass * p.mass / d_sq
+        let dir = delta.norm()
+        apply_force(p, dir * force_mag)
+    }
+}
+
+on_collide(a: "planet", b: "star") {
+    a.color = "#EF4444"
+}
+
+on_click(pos) {
+    let to_center = (star.pos - pos).norm()
+    let tangent = to_center.perp()
+    let speed = 185
+    spawn_planet(pos.x, pos.y, tangent.x * speed, tangent.y * speed, 9, 1.8, "#F472B6")
+}
+
+on_draw() {
+    draw_text(vec2(24, 560), "Click anywhere to launch a new orbiting body | Orbiters: " + planets.len, "#94A3B8")
+}

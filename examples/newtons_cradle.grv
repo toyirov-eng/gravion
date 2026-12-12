@@ -1,0 +1,62 @@
+// Newton's Cradle & Elastic Momentum Transfer
+world {
+    width: 960,
+    height: 600,
+    bg: "#0B0F17",
+    grid: true,
+    bounds: "none"
+}
+
+gravity vec2(0, 620)
+timestep 0.016667
+substeps 8
+iterations 12
+
+let cx = 480
+let top_y = 110
+let rope_len = 240
+let r = 24
+let spacing = 48.2
+
+let bar = spawn(box, pos: vec2(cx, top_y), width: 320, height: 18, static: true, color: "#334155")
+
+let bobs = []
+let i = 0
+loop 5 {
+    let offset = (i - 2) * spacing
+    let anchor = spawn(circle, pos: vec2(cx + offset, top_y), radius: 5, static: true, sensor: true, color: "#64748B")
+    let bob_pos = vec2(cx + offset, top_y + rope_len)
+    let bob_color = "#38BDF8"
+    if i == 0 {
+        bob_pos = vec2(cx + offset - rope_len * 0.82, top_y + rope_len * 0.57)
+        bob_color = "#F59E0B"
+    }
+    let bob = spawn(circle,
+        pos: bob_pos,
+        radius: r,
+        mass: 3.0,
+        restitution: 0.995,
+        friction: 0.0,
+        linear_damping: 0.001,
+        color: bob_color,
+        tag: "bob"
+    )
+    joint(distance, anchor, bob, length: rope_len, stiffness: 1.0, damping: 0.0, color: "#64748B")
+    bobs.push(bob)
+    i += 1
+}
+
+let impact_count = 0
+
+on_collide(a: "bob", b: "bob") {
+    impact_count += 1
+}
+
+on_click(pos) {
+    // Give the leftmost bob an impulse toward the left
+    apply_impulse(bobs[0], vec2(-650, -180))
+}
+
+on_draw() {
+    draw_text(vec2(24, 560), "Click anywhere to kick the leftmost sphere | Impacts: " + impact_count, "#94A3B8")
+}

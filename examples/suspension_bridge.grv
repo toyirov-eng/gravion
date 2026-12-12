@@ -1,0 +1,68 @@
+// Suspension Rope Bridge & Wrecking Ball Pendulum
+world {
+    width: 960,
+    height: 600,
+    bg: "#0B0F17",
+    grid: true,
+    bounds: "walls"
+}
+
+gravity vec2(0, 560)
+timestep 0.016667
+substeps 6
+iterations 10
+
+let left_cliff = spawn(box, pos: vec2(90, 440), width: 180, height: 220, static: true, color: "#1E293B")
+let right_cliff = spawn(box, pos: vec2(870, 440), width: 180, height: 220, static: true, color: "#1E293B")
+
+let links = []
+let count = 11
+let start_x = 195
+let end_x = 765
+let step_x = (end_x - start_x) / (count - 1)
+let bridge_y = 335
+
+let left_anchor = spawn(circle, pos: vec2(170, bridge_y), radius: 8, static: true, color: "#64748B")
+let right_anchor = spawn(circle, pos: vec2(790, bridge_y), radius: 8, static: true, color: "#64748B")
+
+let prev = left_anchor
+let i = 0
+loop count {
+    let px = start_x + i * step_x
+    let plank = spawn(box,
+        pos: vec2(px, bridge_y),
+        width: 44,
+        height: 14,
+        mass: 1.4,
+        restitution: 0.2,
+        friction: 0.7,
+        color: "#0EA5E9",
+        tag: "plank"
+    )
+    joint(spring, prev, plank, length: step_x, stiffness: 480, damping: 18, color: "#94A3B8")
+    links.push(plank)
+    prev = plank
+    i += 1
+}
+joint(spring, prev, right_anchor, length: step_x, stiffness: 480, damping: 18, color: "#94A3B8")
+
+// Wrecking ball pendulum above the bridge
+let pivot = spawn(circle, pos: vec2(480, 70), radius: 7, static: true, sensor: true, color: "#94A3B8")
+let wrecking_ball = spawn(circle,
+    pos: vec2(260, 120),
+    radius: 30,
+    mass: 14.0,
+    restitution: 0.75,
+    trail: true,
+    color: "#F59E0B",
+    tag: "heavy"
+)
+joint(distance, pivot, wrecking_ball, length: 225, stiffness: 1.0, color: "#CBD5E1")
+
+on_collide(a: "heavy", b: "plank") {
+    b.color = "#F97316"
+}
+
+on_click(pos) {
+    spawn(circle, pos: pos, radius: 14, mass: 2.0, restitution: 0.6, color: "#34D399")
+}
